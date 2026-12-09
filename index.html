@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b19">
+<title>THE SHADOW CODE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 10%,#182653,#080b19 55%);color:#f5f7ff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 18px}.brand{font-weight:900;letter-spacing:2px;color:#c4b5fd}.pill{font-size:11px;color:#86efac;border:1px solid #276749;padding:6px 10px;border-radius:20px}
+.panel{background:linear-gradient(145deg,#151f42,#0d142c);border:1px solid #354675;border-radius:20px;padding:18px;box-shadow:0 0 28px #4338ca22}
+.kicker{color:#a5b4fc;font-size:12px;letter-spacing:2px;text-align:center}.title{text-align:center;font-size:27px;font-weight:900;margin:9px 0;color:#fff;text-shadow:0 0 16px #818cf8}
+.sub{text-align:center;color:#a9b8db;font-size:12px;margin-bottom:20px}.orb{height:120px;border-radius:16px;background:radial-gradient(circle,#243d77,#0a1024 70%);display:flex;align-items:center;justify-content:center;margin:14px 0;border:1px solid #3b82f6}.orb span{font-size:34px;color:#67e8f9;text-shadow:0 0 18px #22d3ee}
+.question{text-align:center;font-size:20px;font-weight:bold;margin:12px 0}.sequence{text-align:center;font-size:25px;color:#67e8f9;font-weight:bold;white-space:pre-line;line-height:1.5;margin:15px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opt{background:#19264a;border:1px solid #52658f;color:white;padding:16px 8px;border-radius:12px;font-size:17px;font-weight:bold}.opt:disabled{opacity:.8}.opt.good{background:#14532d;border-color:#4ade80}.opt.bad{background:#7f1d1d;border-color:#f87171}
+.result{margin-top:14px;padding:12px;border-radius:12px;background:#17233a;color:#dbeafe;text-align:center;min-height:44px}.next{display:none;margin-top:12px;width:100%;padding:14px;border:0;border-radius:12px;background:#16a34a;color:white;font-weight:bold;font-size:15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.stat{background:#131c36;border-radius:14px;padding:13px}.label{color:#9aabd0;font-size:11px}.value{font-size:26px;font-weight:900;color:#67e8f9;margin-top:5px}
+.board{background:#131c36;padding:14px;border-radius:14px}.player{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #303d60;font-size:13px}.player:last-child{border:0}.note{color:#8798bd;font-size:11px;line-height:1.5;margin-top:14px;text-align:center}
+</style></head>
+<body><div class="wrap">
+<div class="top"><div class="brand">◈ THE SHADOW CODE</div><div class="pill">OFFLINE DEMO</div></div>
+<div class="panel">
+<div class="kicker" id="level">LEVEL 01 · EASY</div>
+<div class="title">DECODE THE UNKNOWN</div><div class="sub">THINK DIFFERENT. CRACK THE CODE.</div>
+<div class="orb"><span>◈ ⬡ ◈</span></div>
+<div class="question" id="question">Find the missing number</div>
+<div class="sequence" id="sequence">2 → 6 → 12 → 20 → ?</div>
+<div class="kicker">SELECT YOUR ANSWER</div>
+<div class="grid" id="options"></div>
+<div class="result" id="result">Choose A, B, C or D to submit your answer.</div>
+<button class="next" id="next">NEXT LEVEL →</button>
+</div>
+<div class="stats"><div class="stat"><div class="label">YOUR SCORE</div><div class="value" id="score">0</div></div><div class="stat"><div class="label">ROUND</div><div class="value" id="round">1 / 5</div></div></div>
+<div class="kicker" style="margin:18px 0 9px">GLOBAL LEADERBOARD · DEMO</div>
+<div class="board"><div class="player"><b>1. YOU</b><b id="mypts">0 PTS</b></div><div class="player"><span>2. Mystery Player</span><span>200 PTS</span></div><div class="player"><span>3. Global Player</span><span>150 PTS</span></div></div>
+<div class="note">This is a single-device demo. Live TikTok comments and a real global leaderboard are not connected yet.</div>
+</div>
+<script>
+const levels=[
+{l:"LEVEL 01 · EASY",q:"Find the missing number",s:"2  →  6  →  12  →  20  →  ?",o:["24","28","30","32"],a:2,h:"The differences are +4, +6, +8, then +10."},
+{l:"LEVEL 02 · EASY",q:"Crack the letter code",s:"A = 1   B = 2   C = 3\nWhat is CAT?",o:["3120","3210","3121","3012"],a:0,h:"C=3, A=1, T=20."},
+{l:"LEVEL 03 · MEDIUM",q:"Complete the pattern",s:"1  →  4  →  9  →  16  →  ?",o:["20","24","25","36"],a:2,h:"These are square numbers: 1², 2², 3², 4², 5²."},
+{l:"LEVEL 04 · HARD",q:"Which number is different?",s:"8   27   64   100   125",o:["8","27","100","125"],a:2,h:"The others are perfect cubes."},
+{l:"LEVEL 05 · IMPOSSIBLE",q:"Find the hidden rule",s:"3, 5, 9, 17, 33, ?",o:["49","57","65","66"],a:2,h:"Each number is doubled, then 1 is subtracted."}
+];
+let idx=0,score=0,locked=false;
+function render(){let p=levels[idx];document.getElementById('level').textContent=p.l;document.getElementById('question').textContent=p.q;document.getElementById('sequence').textContent=p.s;document.getElementById('round').textContent=(idx+1)+" / "+levels.length;document.getElementById('result').textContent="Choose A, B, C or D to submit your answer.";document.getElementById('next').style.display="none";document.getElementById('options').innerHTML="";locked=false;p.o.forEach((v,i)=>{let b=document.createElement('button');b.className="opt";b.textContent=String.fromCharCode(65+i)+" · "+v;b.onclick=()=>answer(i,b);document.getElementById('options').appendChild(b);});}
+function answer(i,btn){if(locked)return;locked=true;let p=levels[idx],buttons=[...document.querySelectorAll('.opt')];buttons.forEach((b,j)=>{b.disabled=true;if(j===p.a)b.classList.add('good');});if(i===p.a){score+=100;document.getElementById('result').textContent="CORRECT! +100 POINTS. "+p.h;}else{btn.classList.add('bad');document.getElementById('result').textContent="NOT QUITE. Correct answer: "+p.o[p.a]+". "+p.h;}document.getElementById('score').textContent=score;document.getElementById('mypts').textContent=score+" PTS";document.getElementById('next').style.display="block";document.getElementById('next').textContent=idx===levels.length-1?"PLAY AGAIN ↻":"NEXT LEVEL →";}
+document.getElementById('next').onclick=()=>{idx=(idx+1)%levels.length;if(idx===0)score=0;document.getElementById('score').textContent=score;document.getElementById('mypts').textContent=score+" PTS";render();};render();
+</script></body></html>
